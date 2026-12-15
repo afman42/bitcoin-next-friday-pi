@@ -7,6 +7,7 @@ Deterministic, standard library only, no network, no file reads.
 """
 
 import os
+import re
 
 ENTRY_TEXT = (
     "BTC $43,920 on Friday, Dec 18: with DXY above 106 and year-end books "
@@ -26,6 +27,13 @@ def validate(text):
         raise ValueError("entry must not have leading or trailing whitespace")
     if not 1 <= len(text) <= 160:
         raise ValueError(f"entry length {len(text)} not in 1..160")
+    dollar_amounts = re.findall(r"\$\d[\d,]*(?:\.\d+)?", text)
+    if len(dollar_amounts) != 1:
+        raise ValueError(
+            f"entry must contain exactly one dollar amount, found {dollar_amounts}"
+        )
+    if not text.endswith("."):
+        raise ValueError("entry must end with a period")
 
 
 def main():
